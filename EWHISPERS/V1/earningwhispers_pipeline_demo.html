@@ -1,0 +1,722 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EarningWhispers Intelligence Pipeline • Local Demo</title>
+<style>
+:root {
+  --bg-0: #0b0f17;
+  --bg-1: #0f1420;
+  --bg-2: #131a29;
+  --card: rgba(19, 26, 41, 0.75);
+  --glass: rgba(255, 255, 255, 0.06);
+  --border: rgba(255, 255, 255, 0.08);
+  --text: #e5e7eb;
+  --muted: #9aa3b2;
+  --accent: #22c55e;
+  --accent-ghost: rgba(34, 197, 94, 0.25);
+  --error: #ef4444;
+  --warning: #f59e0b;
+  --shadow: 0 12px 40px rgba(0,0,0,0.35);
+  --radius: 16px;
+  --radius-pill: 999px;
+}
+* { box-sizing: border-box; }
+html, body {
+  height: 100%;
+  background: radial-gradient(1000px 700px at 20% 0%, #0b1220 0%, #0b0f17 60%) fixed;
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, Noto Sans, Ubuntu, Cantarell, Fira Sans, Droid Sans, "Segoe UI", sans-serif;
+}
+body {
+  margin: 0;
+  display: grid;
+  place-items: center;
+  padding: 48px 20px;
+}
+.container {
+  width: 100%;
+  max-width: 1200px;
+  display: grid;
+  gap: 20px;
+}
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(180deg, var(--glass), transparent);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow);
+}
+.heading {
+  display: grid;
+  gap: 6px;
+}
+.title {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+}
+.subtitle {
+  font-size: 13px;
+  color: var(--muted);
+}
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: linear-gradient(180deg, rgba(34, 197, 94, 0.1), transparent);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  padding: 10px 14px;
+}
+.status-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: var(--muted);
+  box-shadow: 0 0 0 3px rgba(255,255,255,0.06), 0 0 12px rgba(34,197,94,0.35);
+  transition: background-color 180ms ease, box-shadow 180ms ease;
+}
+.status-text {
+  font-size: 12px;
+  color: var(--muted);
+}
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr;
+  gap: 20px;
+}
+.panel {
+  background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow);
+}
+.panel h2 {
+  margin: 0 0 12px 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+.form {
+  display: grid;
+  gap: 14px;
+}
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.field {
+  display: grid;
+  gap: 8px;
+}
+.label {
+  font-size: 12px;
+  color: var(--muted);
+}
+input[type="text"], select, textarea {
+  width: 100%;
+  background: linear-gradient(180deg, var(--bg-2), var(--bg-1));
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 12px;
+  padding: 12px 12px;
+  outline: none;
+  transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+input[type="text"]:focus, select:focus, textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 5px rgba(34,197,94,0.08);
+}
+select {
+  appearance: none;
+}
+textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+.buttons {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+  color: var(--text);
+  cursor: pointer;
+  transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease, background-color 160ms ease;
+  user-select: none;
+}
+.button:hover {
+  transform: translateY(-1px);
+  border-color: rgba(255,255,255,0.18);
+  box-shadow: 0 10px 24px rgba(0,0,0,0.35);
+}
+.button:active {
+  transform: translateY(0);
+}
+.button-primary {
+  background: linear-gradient(180deg, rgba(34,197,94,0.18), rgba(34,197,94,0.08));
+  border-color: rgba(34,197,94,0.35);
+  box-shadow: 0 0 0 1px rgba(34,197,94,0.25) inset, 0 12px 26px rgba(34,197,94,0.22), 0 0 24px rgba(34,197,94,0.35);
+}
+.button-primary:hover {
+  box-shadow: 0 0 0 1px rgba(34,197,94,0.35) inset, 0 16px 28px rgba(34,197,94,0.28), 0 0 32px rgba(34,197,94,0.45);
+}
+.button-ghost {
+  background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+}
+.inline-status {
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.inline-status .status-dot {
+  width: 8px;
+  height: 8px;
+}
+.xpanel {
+  margin-top: 12px;
+  display: grid;
+  gap: 10px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.03));
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px;
+}
+.xheader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.xicon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--radius-pill);
+  background: rgba(255,255,255,0.06);
+  border: 1px solid var(--border);
+  font-size: 12px;
+}
+.xpost {
+  display: grid;
+  gap: 8px;
+  background: linear-gradient(180deg, var(--bg-2), var(--bg-1));
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+}
+.xgrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 12px;
+}
+.xlabel {
+  font-size: 12px;
+  color: var(--muted);
+}
+.xvalue {
+  font-size: 12px;
+  color: var(--accent);
+}
+.xraw {
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 12px;
+  color: #cbd5e1;
+  background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  padding: 8px;
+}
+.xstamp {
+  font-size: 11px;
+  color: var(--muted);
+}
+.pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.03));
+  padding: 8px 12px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.pill .value {
+  color: var(--text);
+}
+.report {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  width: 100%;
+  height: 360px;
+  background: linear-gradient(180deg, var(--bg-2), var(--bg-1));
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 12px;
+  color: #d1d5db;
+  outline: none;
+  resize: vertical;
+}
+.actions {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 12px;
+}
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 12px;
+  border-top: 1px solid var(--border);
+  padding-top: 14px;
+}
+.status-idle { background: var(--muted); box-shadow: 0 0 0 3px rgba(255,255,255,0.06), 0 0 12px rgba(34,197,94,0.0); }
+.status-working { background: var(--accent); box-shadow: 0 0 0 3px rgba(34,197,94,0.15), 0 0 14px rgba(34,197,94,0.55); }
+.status-error { background: var(--error); box-shadow: 0 0 0 3px rgba(239,68,68,0.15), 0 0 14px rgba(239,68,68,0.55); }
+@media (max-width: 980px) {
+  .grid { grid-template-columns: 1fr; }
+  .actions { grid-template-columns: 1fr; }
+  .buttons { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="heading">
+      <div class="title">EarningWhispers Intelligence Pipeline</div>
+      <div class="subtitle">Local-only demo. Cinematic dark UI. No external calls.</div>
+    </div>
+    <div class="status-badge" id="headerStatus">
+      <div class="status-dot status-idle" id="headerStatusDot"></div>
+      <div class="status-text" id="headerStatusText">Idle</div>
+    </div>
+  </div>
+  <main class="grid">
+    <section class="panel">
+      <h2>Input Controls</h2>
+      <div class="form">
+        <div class="row">
+          <div class="field">
+            <label class="label" for="ticker">Ticker</label>
+            <input id="ticker" type="text" placeholder="AAPL">
+          </div>
+          <div class="field">
+            <label class="label" for="range">Range</label>
+            <select id="range">
+              <option>Next Earnings</option>
+              <option>Last Earnings</option>
+              <option>Last Quarter</option>
+              <option>Last Year</option>
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label class="label" for="depth">Depth</label>
+            <select id="depth">
+              <option>Summary</option>
+              <option>Standard</option>
+              <option>Deep Analysis</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="label" for="tone">Tone</label>
+            <select id="tone">
+              <option>Neutral</option>
+              <option>Bullish</option>
+              <option>Bearish</option>
+              <option>Educational</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label class="label" for="notes">Analyst Notes</label>
+          <textarea id="notes" placeholder="Key models, channel checks, comps, macro factors"></textarea>
+        </div>
+        <div class="buttons">
+          <button class="button button-primary" id="btnGenerate">Generate Intelligence Report</button>
+          <button class="button button-ghost" id="btnPrompt">Show Master Prompt</button>
+          <button class="button" id="btnRandom">Randomize Mock Data</button>
+          <button class="button" id="btnClear">Clear</button>
+          <button class="button" id="btnFetchX">Fetch Latest From X (Simulated)</button>
+        </div>
+        <div class="inline-status">
+          <div class="status-dot status-idle" id="inlineStatusDot"></div>
+          <div class="status-text" id="inlineStatusText">Idle</div>
+        </div>
+        <div class="xpanel">
+          <div class="xheader"><span class="xicon">𝕏</span> Latest X Post (Simulated)</div>
+          <div class="xpost" id="xPostBox">
+            <div class="xgrid">
+              <div class="xlabel">Ticker</div><div class="xvalue" id="xTicker">—</div>
+              <div class="xlabel">Whisper EPS</div><div class="xvalue" id="xWhisper">—</div>
+              <div class="xlabel">Street EPS</div><div class="xvalue" id="xStreet">—</div>
+              <div class="xlabel">Sentiment</div><div class="xvalue" id="xSentiment">—</div>
+              <div class="xlabel">Beat/Miss (Last 4)</div><div class="xvalue" id="xHistory">—</div>
+              <div class="xlabel">Earnings Date</div><div class="xvalue" id="xDate">—</div>
+            </div>
+            <div class="xraw" id="xRawText">—</div>
+          </div>
+          <div class="xstamp" id="xStamp">Last fetched: —</div>
+        </div>
+      </div>
+    </section>
+    <section class="panel">
+      <h2>Generated Output</h2>
+      <div class="pill-row">
+        <div class="pill">Ticker <span class="value" id="pillTicker">—</span></div>
+        <div class="pill">Range <span class="value" id="pillRange">—</span></div>
+        <div class="pill">Depth <span class="value" id="pillDepth">—</span></div>
+        <div class="pill">Tone <span class="value" id="pillTone">—</span></div>
+      </div>
+      <textarea class="report" id="report" readonly placeholder="Generated EarningWhispers intelligence report will appear here."></textarea>
+      <div class="actions">
+        <button class="button button-ghost" id="btnCopy">Copy Reddit-Ready Text</button>
+        <button class="button" id="btnDownload">Download .txt</button>
+        <button class="button" id="btnAppendPrompt">Append Master Prompt to Report</button>
+      </div>
+    </section>
+  </main>
+  <div class="footer">
+    <div>Local-only demo • Simulated data • Neon accent #22c55e</div>
+    <div id="footerMeta">v1.0 • EWHISPERS • Mock pipeline</div>
+  </div>
+</div>
+<script>
+var seed = Date.now() % 2147483647;
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function rand(){var r=mulberry32(seed);return r()}
+function randInt(min,max){return Math.floor(rand()*(max-min+1))+min}
+var xFeedData = null;
+function setStatus(message, mode){
+  var headerDot = document.getElementById("headerStatusDot");
+  var headerText = document.getElementById("headerStatusText");
+  var inlineDot = document.getElementById("inlineStatusDot");
+  var inlineText = document.getElementById("inlineStatusText");
+  headerText.textContent = message;
+  inlineText.textContent = message;
+  headerDot.classList.remove("status-idle","status-working","status-error");
+  inlineDot.classList.remove("status-idle","status-working","status-error");
+  if(mode==="working"){headerDot.classList.add("status-working");inlineDot.classList.add("status-working")}
+  else if(mode==="error"){headerDot.classList.add("status-error");inlineDot.classList.add("status-error")}
+  else {headerDot.classList.add("status-idle");inlineDot.classList.add("status-idle")}
+}
+function updateMeta(){
+  var t = document.getElementById("ticker").value.trim();
+  var r = document.getElementById("range").value;
+  var d = document.getElementById("depth").value;
+  var o = document.getElementById("tone").value;
+  document.getElementById("pillTicker").textContent = t || "—";
+  document.getElementById("pillRange").textContent = r || "—";
+  document.getElementById("pillDepth").textContent = d || "—";
+  document.getElementById("pillTone").textContent = o || "—";
+}
+function generateMockEarningWhispersData(){
+  var t = document.getElementById("ticker").value.trim() || "AAPL";
+  var r = document.getElementById("range").value;
+  var d = document.getElementById("depth").value;
+  var o = document.getElementById("tone").value;
+  var n = document.getElementById("notes").value.trim();
+  var base = t.toUpperCase().split("").reduce(function(acc,ch){return acc + ch.charCodeAt(0)}, 0);
+  seed = (base * 1103515245 + Date.now()) % 2147483647;
+  var surprise = (rand()*0.08 - 0.02);
+  var eps = (rand()*4.2+0.2).toFixed(2);
+  var revenue = (rand()*45+20).toFixed(1);
+  var whisperBias = randInt(-2,2);
+  var whisper = surprise>0 ? "Above consensus" : surprise<0 ? "Below consensus" : "Inline";
+  if(whisperBias>1){whisper = "Street leaning up"} else if(whisperBias<-1){whisper = "Street cautious"}
+  var guides = [
+    "Mixed demand signals across premium SKUs with resilient upgrade cycles",
+    "Channel checks suggest normalized inventory and improved supply-chain cadence",
+    "Pricing discipline offsets FX headwinds with selective promotional activity",
+    "Enterprise adoption momentum with expanding attach on services",
+    "Margin profile supported by product mix and OpEx efficiency"
+  ];
+  var risks = [
+    "FX headwinds and macro sensitivity in EMEA",
+    "Competitive intensity in mid-tier segments",
+    "Input cost volatility and logistics normalization timing",
+    "Regulatory focus on platform economics",
+    "Consumer discretionary pullback risk"
+  ];
+  var opps = [
+    "Services ARPU expansion",
+    "New product category cycles",
+    "Emerging market penetration",
+    "AI-powered feature differentiation",
+    "Share gains in enterprise"
+  ];
+  var when = new Date(Date.now() + randInt(-30,30)*86400000);
+  var whenStr = when.toLocaleDateString(undefined, {year:"numeric", month:"short", day:"2-digit"});
+  var segments = ["Hardware","Services","Cloud","Advertising","Payments","Enterprise"];
+  var segNotes = segments.slice(0,randInt(3,6)).map(function(s,i){
+    var dir = rand()>0.5 ? "uptrend" : "stabilizing";
+    var cmt = guides[(i+randInt(0,guides.length-1))%guides.length];
+    return s + ": " + dir + " • " + cmt;
+  });
+  if(xFeedData){
+    t = (xFeedData.ticker || t).toUpperCase();
+    var wv = Number(xFeedData.whisperEPS);
+    var sv = Number(xFeedData.streetEPS);
+    if(!isNaN(wv)){ eps = wv.toFixed(2) }
+    if(!isNaN(wv) && !isNaN(sv)){
+      whisper = wv>sv ? "Above consensus" : wv<sv ? "Below consensus" : "Inline";
+      surprise = (sv!==0 ? ((wv-sv)/sv) : 0);
+    }
+    whenStr = xFeedData.earningsDate || whenStr;
+    o = xFeedData.sentiment || o;
+  }
+  return {
+    ticker: t.toUpperCase(),
+    range: r,
+    depth: d,
+    tone: o,
+    notes: n,
+    earningsDate: whenStr,
+    eps: eps,
+    revenue: revenue,
+    surprise: (surprise*100).toFixed(1) + "%",
+    whisper: whisper,
+    guidanceSummary: guides.slice(0,randInt(2,4)),
+    qualitativeSegments: segNotes,
+    risks: risks.slice(0,randInt(2,4)),
+    opportunities: opps.slice(0,randInt(2,4))
+  }
+}
+function buildMasterPrompt(){
+  var t = document.getElementById("ticker").value.trim() || "AAPL";
+  var r = document.getElementById("range").value;
+  var d = document.getElementById("depth").value;
+  var o = document.getElementById("tone").value;
+  var n = document.getElementById("notes").value.trim();
+  var style = "Dark, cinematic, concise, structurally rigorous, Reddit-ready";
+  var out = [];
+  out.push("Master Prompt • EarningWhispers Intelligence Pipeline");
+  out.push("Ticker: " + t.toUpperCase());
+  out.push("Range: " + r);
+  out.push("Depth: " + d);
+  out.push("Tone: " + o);
+  out.push("Analyst Notes: " + (n || "None"));
+  out.push("");
+  out.push("Instructions:");
+  out.push("- Synthesize earnings intelligence using channel checks, mix, margin, and cadence");
+  out.push("- Include guidance deltas, risk/opp balance, and whisper context");
+  out.push("- Produce a Reddit-ready block with clean sections and bullet density");
+  out.push("- Avoid hype; be precise and actionable");
+  out.push("");
+  out.push("Style: " + style);
+  out.push("Output: Single text block, markdown-like headings, bullets, inline metrics");
+  return out.join("\\n");
+}
+function buildReportFromMock(mock){
+  var h = [];
+  h.push("[" + mock.ticker + "] EarningWhispers Intelligence • " + mock.range + " • " + mock.depth);
+  h.push("Tone: " + mock.tone + " • Earnings date: " + mock.earningsDate);
+  h.push("");
+  h.push("Key Metrics");
+  h.push("- EPS: $" + mock.eps + " • Revenue: $" + mock.revenue + "B • Surprise: " + mock.surprise);
+  h.push("- Whisper: " + mock.whisper);
+  h.push("");
+  h.push("Guidance Signals");
+  mock.guidanceSummary.forEach(function(g){h.push("- " + g)});
+  h.push("");
+  h.push("Segment Cadence");
+  mock.qualitativeSegments.forEach(function(s){h.push("- " + s)});
+  h.push("");
+  h.push("Risk / Opportunity Balance");
+  h.push("- Risks: " + mock.risks.join("; "));
+  h.push("- Opportunities: " + mock.opportunities.join("; "));
+  h.push("");
+  if(mock.notes){
+    h.push("Analyst Notes");
+    h.push("- " + mock.notes);
+    h.push("");
+  }
+  h.push("Reddit-Ready Takeaways");
+  h.push("- Clean beats require mix resilience and services ARPU lift");
+  h.push("- Watch FX and mid-tier competitive pressure near-term");
+  h.push("- Setup into print: " + (mock.whisper.includes("Above") ? "Constructive" : mock.whisper.includes("Below") ? "Cautious" : "Balanced"));
+  h.push("");
+  h.push("End • Local-only simulated pipeline");
+  return h.join("\\n");
+}
+function generateSimulatedXPost(){
+  var tickers = ["AAPL","MSFT","NVDA","AMZN","GOOGL","META","TSLA","AMD","NFLX","INTC"];
+  var t = tickers[randInt(0, tickers.length-1)];
+  var street = (rand()*1.8 + 0.5);
+  var whisper = street + (rand()*0.15 - 0.05);
+  var sentiments = ["Bullish","Neutral","Bearish"];
+  var sent = sentiments[randInt(0, sentiments.length-1)];
+  var outcomes = ["Beat","Miss"];
+  var hist = [outcomes[rand()>0.3?"Beat":"Miss"], outcomes[rand()>0.3?"Beat":"Miss"], outcomes[rand()>0.6?"Beat":"Miss"], outcomes[rand()>0.4?"Beat":"Miss"]];
+  var sessions = ["AMC","BMO"];
+  var day = new Date(Date.now() + randInt(1,30)*86400000);
+  var dateStr = day.toLocaleString(undefined, {month:"short", day:"numeric"}) + " " + sessions[randInt(0,1)];
+  var raw = "$"+t+" Whisper EPS: "+whisper.toFixed(2)+" vs Street "+street.toFixed(2)+". Sentiment: "+sent+". Last 4: "+hist.join(", ")+". Earnings: "+dateStr+".";
+  return {
+    ticker: t,
+    whisperEPS: whisper.toFixed(2),
+    streetEPS: street.toFixed(2),
+    sentiment: sent,
+    history: hist,
+    earningsDate: dateStr,
+    rawText: raw,
+    fetchedAt: new Date().toLocaleString()
+  }
+}
+function parseXPostToMockData(post){
+  xFeedData = {
+    ticker: post.ticker,
+    whisperEPS: post.whisperEPS,
+    streetEPS: post.streetEPS,
+    sentiment: post.sentiment,
+    earningsDate: post.earningsDate
+  };
+  document.getElementById("ticker").value = post.ticker;
+  var toneSel = document.getElementById("tone");
+  for(var i=0;i<toneSel.options.length;i++){
+    if(toneSel.options[i].value.toLowerCase()===post.sentiment.toLowerCase()){toneSel.selectedIndex=i;break}
+  }
+}
+function updateXFeedUI(post){
+  document.getElementById("xTicker").textContent = post.ticker;
+  document.getElementById("xWhisper").textContent = "$"+post.whisperEPS;
+  document.getElementById("xStreet").textContent = "$"+post.streetEPS;
+  document.getElementById("xSentiment").textContent = post.sentiment;
+  document.getElementById("xHistory").textContent = post.history.join(", ");
+  document.getElementById("xDate").textContent = post.earningsDate;
+  document.getElementById("xRawText").textContent = post.rawText;
+  document.getElementById("xStamp").textContent = "Last fetched: "+post.fetchedAt;
+}
+function openPromptWindow(text){
+  var w = window.open("", "_blank", "noopener,noreferrer");
+  if(!w){return}
+  var style = "body{margin:0;background:#0b0f17;color:#e5e7eb;font-family:ui-monospace,Menlo,Consolas,monospace}pre{white-space:pre-wrap;word-break:break-word;padding:20px;font-size:13px;line-height:1.5}";
+  w.document.write("<!doctype html><html><head><meta charset='utf-8'><title>Master Prompt</title><style>"+style+"</style></head><body><pre>"+text.replace(/</g,"&lt;").replace(/>/g,"&gt;")+"</pre></body></html>");
+  w.document.close();
+}
+function copyReport(){
+  var text = document.getElementById("report").value;
+  if(!text){setStatus("Nothing to copy", "error");return}
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){setStatus("Copied to clipboard", "idle")}).catch(function(){setStatus("Copy failed", "error")});
+  } else {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    try{document.execCommand("copy");setStatus("Copied to clipboard", "idle")}catch(e){setStatus("Copy failed", "error")}
+    document.body.removeChild(ta);
+  }
+}
+function downloadTxt(){
+  var text = document.getElementById("report").value;
+  if(!text){setStatus("Nothing to download", "error");return}
+  var blob = new Blob([text], {type: "text/plain"});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url;
+  a.download = "earningwhispers_report_"+Date.now()+".txt";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  setStatus("Downloaded .txt", "idle");
+}
+function appendPromptToReport(){
+  var prompt = buildMasterPrompt();
+  var report = document.getElementById("report");
+  var sep = "\\n\\n—— Master Prompt ——\\n";
+  report.value = (report.value ? report.value + sep : "") + prompt;
+  setStatus("Prompt appended", "idle");
+}
+function wire(){
+  document.getElementById("ticker").addEventListener("input", updateMeta);
+  document.getElementById("range").addEventListener("change", updateMeta);
+  document.getElementById("depth").addEventListener("change", updateMeta);
+  document.getElementById("tone").addEventListener("change", updateMeta);
+  document.getElementById("btnGenerate").addEventListener("click", function(){
+    setStatus("Generating report…", "working");
+    updateMeta();
+    setTimeout(function(){
+      try {
+        var mock = generateMockEarningWhispersData();
+        var text = buildReportFromMock(mock);
+        document.getElementById("report").value = text;
+        setStatus("Report ready", "idle");
+      } catch(e){
+        setStatus("Generation error", "error");
+      }
+    }, 600);
+  });
+  document.getElementById("btnPrompt").addEventListener("click", function(){
+    var p = buildMasterPrompt();
+    openPromptWindow(p);
+    setStatus("Prompt opened", "idle");
+  });
+  document.getElementById("btnRandom").addEventListener("click", function(){
+    seed = Math.floor(Math.random()*2147483647);
+    var mock = generateMockEarningWhispersData();
+    document.getElementById("report").value = buildReportFromMock(mock);
+    updateMeta();
+    setStatus("Mock data randomized", "idle");
+  });
+  document.getElementById("btnClear").addEventListener("click", function(){
+    document.getElementById("ticker").value = "";
+    document.getElementById("range").selectedIndex = 0;
+    document.getElementById("depth").selectedIndex = 0;
+    document.getElementById("tone").selectedIndex = 0;
+    document.getElementById("notes").value = "";
+    document.getElementById("report").value = "";
+    updateMeta();
+    setStatus("Cleared", "idle");
+  });
+  document.getElementById("btnCopy").addEventListener("click", copyReport);
+  document.getElementById("btnDownload").addEventListener("click", downloadTxt);
+  document.getElementById("btnFetchX").addEventListener("click", function(){
+    setStatus("Fetching from X", "working");
+    setTimeout(function(){
+      var post = generateSimulatedXPost();
+      updateXFeedUI(post);
+      setStatus("Parsing…", "working");
+      setTimeout(function(){
+        parseXPostToMockData(post);
+        updateMeta();
+        setStatus("Updated", "idle");
+      }, 400);
+    }, 600);
+  });
+  document.getElementById("btnAppendPrompt").addEventListener("click", appendPromptToReport);
+  updateMeta();
+}
+wire();
+</script>
+</body>
+</html>
